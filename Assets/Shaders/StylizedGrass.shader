@@ -3,9 +3,9 @@ Shader "Custom/StylizedGrass"
     Properties
     {
         [Header(Colors)]
-        _BaseColor ("Root Color (Ambient Occlusion)", Color) = (0.05, 0.16, 0.04, 1)
-        _TipColor ("Tip Color", Color) = (0.38, 0.58, 0.14, 1)
-        _TranslucencyColor ("Sun Translucency Tint", Color) = (1.0, 0.85, 0.35, 1)
+        _BaseColor ("Root Color (Ambient Occlusion)", Color) = (0.024, 0.078, 0.016, 1)
+        _TipColor ("Tip Color", Color) = (0.294, 0.478, 0.094, 1)
+        _TranslucencyColor ("Sun Translucency Tint", Color) = (1.0, 0.910, 0.459, 1)
 
         [Header(Blade Shape and Wind)]
         _RestBend ("Natural Droop / Curve", Range(0.0, 1.0)) = 0.25
@@ -15,8 +15,14 @@ Shader "Custom/StylizedGrass"
         _WindStrength ("Wind Strength", Float) = 0.40
 
         [Header(Lighting)]
-        _TranslucencyPower ("Sun Glow Focus (Power)", Range(1.0, 16.0)) = 5.0
-        _TranslucencyIntensity ("Sun Glow Intensity", Range(0.0, 3.0)) = 1.4
+        _TranslucencyPower ("Sun Glow Focus (Power)", Range(1.0, 16.0)) = 12.0
+        _TranslucencyIntensity ("Sun Glow Intensity", Range(0.0, 3.0)) = 1.2
+
+        [Header(Atmosphere and Debug)]
+        _HorizonColor ("Horizon Fog Color", Color) = (0.851, 0.796, 0.722, 1)
+        _FogStart ("Fog Start Distance", Float) = 20.0
+        _FogEnd ("Fog End Distance", Float) = 65.0
+        _DebugMode ("Debug Mode (0=Final, 1=Normals, 2=Wind, 3=Translucency)", Int) = 0
     }
 
     SubShader
@@ -49,6 +55,7 @@ Shader "Custom/StylizedGrass"
                 float2 uv : TEXCOORD0;
                 float3 worldNormal : TEXCOORD1;
                 float3 worldPos : TEXCOORD2;
+                float windDebug : TEXCOORD3;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -62,6 +69,11 @@ Shader "Custom/StylizedGrass"
             float _WindStrength;
             float _TranslucencyPower;
             float _TranslucencyIntensity;
+
+            float4 _HorizonColor;
+            float _FogStart;
+            float _FogEnd;
+            int _DebugMode;
 
             float3 EvaluateBezier(float3 p0, float3 p1, float3 p2, float t)
             {
@@ -117,6 +129,7 @@ Shader "Custom/StylizedGrass"
                 o.worldNormal = UnityObjectToWorldNormal(localNormal);
                 o.pos = UnityObjectToClipPos(float4(finalLocalPos, 1.0));
                 o.uv = v.uv;
+                o.windDebug = saturate((windOffset / max(_WindStrength, 0.001)) * 0.5 + 0.5);
 
                 return o;
             }
@@ -132,16 +145,37 @@ Shader "Custom/StylizedGrass"
                 float3 albedo = lerp(_BaseColor.rgb, _TipColor.rgb, pow(i.uv.y, 1.2));
 
                 float NdotL = dot(N, L);
-                float wrapDiffuse = saturate(NdotL * 0.5 + 0.5);
+                float wrapDiffuse = saturate(NdotL * 0.5 + 0.35);
                 float3 diffuse = albedo * _LightColor0.rgb * wrapDiffuse;
 
                 float backLight = saturate(dot(-L, V));
-                float translucencyFactor = pow(backLight, _TranslucencyPower) * i.uv.y * _TranslucencyIntensity;
-                float3 translucency = _TranslucencyColor.rgb * _LightColor0.rgb * translucencyFactor;
+                float translucencyFactor = pow(backLight, _TranslucencyPower) * pow(i.uv.y, 2.0) * _TranslucencyIntensity;
+                float3 translucency = lerp(albedo, _TranslucencyColor.rgb, 0.65) * _LightColor0.rgb * translucencyFactor;
+
+                float rim = pow(1.0 - saturate(abs(dot(N, V))), 3.0) * i.uv.y;
+                float3 rimLight = _TranslucencyColor.rgb * _LightColor0.rgb * rim * 0.35;
 
                 float3 ambient = albedo * UNITY_LIGHTMODEL_AMBIENT.rgb;
 
-                float3 finalColor = ambient + diffuse + translucency;
+                float3 finalColor = ambient + diffuse + translucency + rimLight;
+
+                if (_DebugMode == 1)
+                {
+                    return float4(N * 0.5 + 0.5, 1.0);
+                }
+                else if (_DebugMode == 2)
+                {
+                    return float4(lerp(float3(0.1, 0.3, 0.9), float3(1.0, 0.2, 0.1), i.windDebug), 1.0);
+                }
+                else if (_DebugMode == 3)
+                {
+                    return float4(translucency, 1.0);
+                }
+
+                float dist = length(_WorldSpaceCameraPos - i.worldPos);
+                float fogFactor = saturate((dist - _FogStart) / max(_FogEnd - _FogStart, 0.001));
+                finalColor = lerp(finalColor, _HorizonColor.rgb, fogFactor * fogFactor);
+
                 return float4(finalColor, 1.0);
             }
             ENDCG

@@ -25,6 +25,9 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _DebugMode: 0
+    - _FogEnd: 48
+    - _FogStart: 15
     - _RestBend: 0.25
     - _TranslucencyIntensity: 1.4
     - _TranslucencyPower: 5
@@ -33,8 +36,9 @@ Material:
     - _WindStrength: 0.4
     m_Colors:
     - _BaseColor: {r: 0.049999982, g: 0.15999997, b: 0.04, a: 1}
+    - _HorizonColor: {r: 0.6684132, g: 0.754717, b: 0.28717208, a: 1}
     - _TipColor: {r: 0.37999994, g: 0.58, b: 0.13999996, a: 1}
-    - _TranslucencyColor: {r: 1, g: 0.85, b: 0.34999996, a: 1}
+    - _TranslucencyColor: {r: 0.69573087, g: 0.83137256, b: 0.26274508, a: 1}
     - _WindDirection: {r: 1, g: 0, b: 0.4, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
