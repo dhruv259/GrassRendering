@@ -16,8 +16,6 @@ public class GrassField : MonoBehaviour
     public float baseHeight = 1.0f;
     public Vector2 heightScaleRange = new Vector2(0.75f, 1.45f);
     public Vector2 widthScaleRange = new Vector2(0.8f, 1.25f);
-
-    // Unity's Graphics.DrawMeshInstanced hard limit per draw call
     private const int MAX_BATCH_SIZE = 1023;
 
     private Mesh _bladeMesh;
@@ -32,13 +30,8 @@ public class GrassField : MonoBehaviour
             return;
         }
 
-        // Ensure GPU instancing is turned on for the material
         grassMaterial.enableInstancing = true;
-
-        // 1. Build the procedural 7-vertex blade mesh
         _bladeMesh = GrassBladeMesh.CreateBladeMesh(baseWidth, baseHeight);
-
-        // 2. Scatter blade transforms into batches of 1023
         GenerateGrassBatches();
     }
 
@@ -46,7 +39,6 @@ public class GrassField : MonoBehaviour
     {
         _batches.Clear();
 
-        // Use a fixed seed so blade placement is reproducible during testing
         Random.InitState(42);
 
         int remaining = bladeCount;
@@ -60,22 +52,18 @@ public class GrassField : MonoBehaviour
 
             for (int i = 0; i < countInBatch; i++)
             {
-                // Random position on the flat plain relative to this GameObject's position
                 Vector3 localPos = new Vector3(
                     Random.Range(-halfX, halfX),
                     0f,
                     Random.Range(-halfZ, halfZ)
                 );
                 Vector3 worldPos = transform.position + localPos;
-
-                // Random Y rotation + slight random tilt so blades don't stand perfectly vertical
                 Quaternion rot = Quaternion.Euler(
                     Random.Range(-8f, 8f),
                     Random.Range(0f, 360f),
                     Random.Range(-8f, 8f)
                 );
 
-                // Organic scale variation
                 float widthScale = Random.Range(widthScaleRange.x, widthScaleRange.y);
                 float heightScale = Random.Range(heightScaleRange.x, heightScaleRange.y);
                 Vector3 scale = new Vector3(widthScale, heightScale, widthScale);
@@ -92,7 +80,6 @@ public class GrassField : MonoBehaviour
     {
         if (_bladeMesh == null || grassMaterial == null) return;
 
-        // Submit each batch of up to 1023 instances to the GPU
         for (int i = 0; i < _batches.Count; i++)
         {
             Graphics.DrawMeshInstanced(
@@ -103,7 +90,7 @@ public class GrassField : MonoBehaviour
                 _batches[i].Length,
                 null,
                 UnityEngine.Rendering.ShadowCastingMode.Off,
-                false // Disable receiving shadows on individual blades for performance
+                false
             );
         }
     }
