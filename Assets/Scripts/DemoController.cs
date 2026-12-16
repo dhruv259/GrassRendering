@@ -75,10 +75,8 @@ public class DemoController : MonoBehaviour
     private void OnGUI()
     {
         string[] modeNames = {
-            "1: Final Painterly Render",
-            "2: Analytical Bezier Normals",
-            "3: World-Space Wind Wave Field",
-            "4: Backlit Sun Translucency"
+            "1: Basic",
+            "2: Normals",
         };
 
         GUI.Box(new Rect(15, 15, 290, 125), "Graphics Demo Controls");

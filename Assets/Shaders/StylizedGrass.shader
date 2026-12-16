@@ -163,14 +163,6 @@ Shader "Custom/StylizedGrass"
                 {
                     return float4(N * 0.5 + 0.5, 1.0);
                 }
-                else if (_DebugMode == 2)
-                {
-                    return float4(lerp(float3(0.1, 0.3, 0.9), float3(1.0, 0.2, 0.1), i.windDebug), 1.0);
-                }
-                else if (_DebugMode == 3)
-                {
-                    return float4(translucency, 1.0);
-                }
 
                 float dist = length(_WorldSpaceCameraPos - i.worldPos);
                 float fogFactor = saturate((dist - _FogStart) / max(_FogEnd - _FogStart, 0.001));
