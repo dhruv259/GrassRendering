@@ -30,10 +30,10 @@ Material:
     - _FogStart: 15
     - _RestBend: 0.25
     - _TranslucencyIntensity: 1.4
-    - _TranslucencyPower: 5
+    - _TranslucencyPower: 2
     - _WindFrequency: 0.2
     - _WindSpeed: 2
-    - _WindStrength: 0.4
+    - _WindStrength: 0.3987155
     m_Colors:
     - _BaseColor: {r: 0.049999982, g: 0.15999997, b: 0.04, a: 1}
     - _HorizonColor: {r: 0.6684132, g: 0.754717, b: 0.28717208, a: 1}

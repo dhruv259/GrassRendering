@@ -15,14 +15,14 @@ Shader "Custom/StylizedGrass"
         _WindStrength ("Wind Strength", Float) = 0.40
 
         [Header(Lighting)]
-        _TranslucencyPower ("Sun Glow Focus (Power)", Range(1.0, 16.0)) = 12.0
+        _TranslucencyPower ("Sun Glow Focus (Power)", Range(1.0, 16.0)) = 2.0
         _TranslucencyIntensity ("Sun Glow Intensity", Range(0.0, 3.0)) = 1.2
 
         [Header(Atmosphere and Debug)]
         _HorizonColor ("Horizon Fog Color", Color) = (0.851, 0.796, 0.722, 1)
-        _FogStart ("Fog Start Distance", Float) = 20.0
-        _FogEnd ("Fog End Distance", Float) = 65.0
-        _DebugMode ("Debug Mode (0=Final, 1=Normals, 2=Wind, 3=Translucency)", Int) = 0
+        _FogStart ("Fog Start Distance", Float) = 15.0
+        _FogEnd ("Fog End Distance", Float) = 45.0
+        _DebugMode ("Debug Mode (0=Final, 1=Normals)", Int) = 0
     }
 
     SubShader
