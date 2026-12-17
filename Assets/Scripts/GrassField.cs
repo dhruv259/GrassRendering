@@ -15,7 +15,7 @@ public class GrassField : MonoBehaviour
     public float baseWidth = 0.08f;
     public float baseHeight = 1.0f;
     public Vector2 heightScaleRange = new Vector2(0.75f, 1.45f);
-    public Vector2 widthScaleRange = new Vector2(0.8f, 1.25f);
+    public Vector2 widthScaleRange = new Vector2(1.0f, 1.25f);
     private const int MAX_BATCH_SIZE = 1023;
 
     private Mesh _bladeMesh;
